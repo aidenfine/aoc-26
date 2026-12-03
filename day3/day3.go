@@ -5,35 +5,52 @@ import (
 	"log"
 	"log/slog"
 	"os"
+	"slices"
 	"strings"
 )
 
 func partA(input [][]string) int {
 
+	var res int
+
 	treePosByRow := make(map[int][]int) // row #: [col#, ...]
-	for j := range len(input[0]) {
-		for k := range len(input) {
-			// store all positions of "#"
-			if input[j][k] == "#" {
-				treePosByRow[j] = append(treePosByRow[j], k)
+	for row := range input {
+		for col := range input[row] {
+			if input[row][col] == "#" {
+				treePosByRow[row] = append(treePosByRow[row], col)
 			}
 		}
 	}
 
 	for row, treeList := range treePosByRow {
-
 		// skip this row it would be impossible to have a square
 		if len(treeList) < 2 {
 			continue
 		}
+		slog.Info("row in loop", "row", row, "tree list", treeList)
 
-		for i, col := range treeList {
+		for i := range len(treeList) {
+			for j := i + 1; j < len(treeList); j++ {
+				// check pairs
+				dist := treeList[i] - treeList[j]
+				bottomEdge := row + dist
 
+				// bottom edge cannot exist if not at least 2 points
+				if len(treePosByRow[bottomEdge]) < 2 {
+					continue
+				}
+
+				// is a valid square
+				if slices.Contains(treePosByRow[bottomEdge], treeList[i]) && slices.Contains(treePosByRow[bottomEdge], treeList[j]) {
+					res++
+				}
+
+			}
 		}
 	}
 
 	slog.Info("tree positions", "map", treePosByRow)
-	return 1
+	return res
 
 }
 
