@@ -54,6 +54,35 @@ func partA(input [][]string) int {
 
 }
 
+func partB(input [][]string) int {
+
+	var res int
+
+	treePosByRow := make(map[[2]int]bool) // row #: [col#, ...]
+	for row := range input {
+		for col := range input[row] {
+			if input[row][col] == "#" {
+				treePosByRow[row] = append(treePosByRow[row], col)
+			}
+		}
+	}
+
+	for row, treeList := range treePosByRow {
+		slog.Info("row in loop", "row", row, "tree list", treeList)
+
+		for i := range len(treeList) {
+			for j := i + 1; j < len(treeList); j++ {
+
+				// can we calculate all possible squares?? and if the point doesnt exist?
+			}
+		}
+	}
+
+	slog.Info("tree positions", "map", treePosByRow)
+	return res
+
+}
+
 func main() {
 	f, err := os.ReadFile("./input.txt")
 	if err != nil {
@@ -69,5 +98,6 @@ func main() {
 	}
 
 	fmt.Println(partA(grid))
+	fmt.Println(partB(grid))
 
 }
