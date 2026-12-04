@@ -54,11 +54,27 @@ func partA(input [][]string) int {
 
 }
 
+func isTree(point [2]int, treeMap map[int][]int) bool {
+	// check bounds
+	// slog.Info("point checking", "point", point)
+	if col, ok := treeMap[point[0]]; ok {
+		// if row exists or has a tree continue to check for the col number
+		hasVal := slices.Contains(col, point[1])
+		// slog.Info("does tree exist?", "point", point, "hasVal", hasVal)
+		return hasVal
+
+	} else {
+		// row does not have tree or does not exist exit early
+		return false
+	}
+
+}
+
 func partB(input [][]string) int {
 
-	var res int
+	foundSquares := make(map[[4][2]int]bool)
 
-	treePosByRow := make(map[[2]int]bool) // row #: [col#, ...]
+	treePosByRow := make(map[int][]int) // row #: [col#, ...]
 	for row := range input {
 		for col := range input[row] {
 			if input[row][col] == "#" {
@@ -66,21 +82,75 @@ func partB(input [][]string) int {
 			}
 		}
 	}
+	fmt.Println(treePosByRow)
+	for r1, r1TreeList := range treePosByRow {
+		for _, c1 := range r1TreeList {
+			// we need to check other rows
 
-	for row, treeList := range treePosByRow {
-		slog.Info("row in loop", "row", row, "tree list", treeList)
+			for r2, r2TreeList := range treePosByRow {
+				for _, c2 := range r2TreeList {
 
-		for i := range len(treeList) {
-			for j := i + 1; j < len(treeList); j++ {
+					// slog.Info("my cool logs", "r1", r1, "c1", c1, "r2", r2, "c2", c2)
+					// wont work for rotating vectors
 
-				// can we calculate all possible squares?? and if the point doesnt exist?
+					// with any two tree's find the "line" between them
+					// with this (dist) we can rotate these vectors 90 degrees since the expected shape is a square
+					//
+					// turn a,b into a vector and rotate it 90 degrees???
+					// should we check both rotations
+					a, b := [2]int{r1, c1}, [2]int{r2, c2}
+
+					if a == b {
+						continue
+					}
+					p1, p2 := b[0]-a[0], b[1]-a[1]
+
+					vector := [2]int{-p2, p1}
+
+					// create two points from the vector
+					c := [2]int{a[0] + vector[0], a[1] + vector[1]}
+					d := [2]int{b[0] + vector[0], b[1] + vector[1]}
+
+					// hate passing this map as a val but im tired
+					if isTree(c, treePosByRow) && isTree(d, treePosByRow) {
+						// ITS A TREE!!!
+						point := [4][2]int{a, b, c, d}
+
+						slices.SortFunc(point[:], func(x, y [2]int) int {
+							if x[0] != y[0] {
+								return x[0] - y[0]
+							}
+							return x[1] - y[1]
+						})
+
+						foundSquares[point] = true
+					}
+
+					// check -90 degrees now
+					vector = [2]int{p2, -p1}
+					c = [2]int{a[0] + vector[0], a[1] + vector[1]}
+					d = [2]int{b[0] + vector[0], b[1] + vector[1]}
+
+					if isTree(c, treePosByRow) && isTree(d, treePosByRow) {
+						// its another tree.
+						point := [4][2]int{a, b, c, d}
+
+						slices.SortFunc(point[:], func(x, y [2]int) int {
+							if x[0] != y[0] {
+								return x[0] - y[0]
+							}
+							return x[1] - y[1]
+						})
+
+						foundSquares[point] = true
+					}
+
+				}
 			}
+
 		}
 	}
-
-	slog.Info("tree positions", "map", treePosByRow)
-	return res
-
+	return len(foundSquares)
 }
 
 func main() {
