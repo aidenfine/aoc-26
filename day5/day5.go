@@ -15,6 +15,7 @@ import (
 // [/x] - divides displayed val by x ROUNDED DOWN!.
 // [x->n] replaces all x vals with n val.
 
+// yeah...
 func useButton(n int, btn string) int {
 
 	btnRes := 0
